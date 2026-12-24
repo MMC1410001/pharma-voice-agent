@@ -1,0 +1,108 @@
+# services:
+#   voice-assistant:
+#     build:
+#       context: .
+#       dockerfile: Dockerfile
+#       args:
+#         PYTHON_VERSION: 3.11.6
+#     container_name: acmevoice-acmeai
+#     ports:
+#       - "8092:8092"
+#     environment:
+#       - PYTHONUNBUFFERED=1
+#       - FLASK_PORT=8092
+#       - LIVEKIT_API_KEY=${LIVEKIT_API_KEY}
+#       - LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET}
+#     # Pass the host UID/GID so the container creates files with the same IDs
+#     user: "1002:1003"
+#     volumes:
+#       - .:/app:rw
+#       - ./user_configs:/app/user_configs:rw
+#       - ./user_transcripts:/app/user_transcripts:rw
+#     restart: unless-stopped
+#     networks:
+#       - acmevoice-network
+
+# networks:
+#   acmevoice-network:
+#     driver: bridge
+#     ipam:
+#       config:
+#         - subnet: 10.254.237.0/24
+#           gateway: 10.254.237.1
+
+
+
+# version: '3.8'
+
+# services:
+#   voice-assistant:
+#     build:
+#       context: .
+#       dockerfile: Dockerfile
+#       args:
+#         PYTHON_VERSION: 3.11.6
+#     container_name: acmevoice-acmeai
+#     ports:
+#       - "8092:8092"
+#     environment:
+#       - PYTHONUNBUFFERED=1
+#       - FLASK_PORT=8092
+#       - LIVEKIT_API_KEY=${LIVEKIT_API_KEY}
+#       - LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET}
+#     # REMOVED: user: "1002:1003" - Let Docker manage user permissions
+#     volumes:
+#       - .:/app:rw
+#       - ./user_configs:/app/user_configs:rw
+#       - ./user_transcripts:/app/user_transcripts:rw
+#     restart: unless-stopped
+#     networks:
+#       - acmevoice-network
+
+# networks:
+#   acmevoice-network:
+#     driver: bridge
+#     ipam:
+#       config:
+#         - subnet: 10.254.237.0/24
+#           gateway: 10.254.237.1
+
+# version: '3.8'
+
+services:
+  voice-assistant:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PYTHON_VERSION: 3.11.6
+    container_name: acmevoice-acmeai
+    ports:
+      - "8092:8092"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - FASTAPI_PORT=8092
+      # IMPORTANT: Use host.docker.internal to connect to host MongoDB
+      - MONGO_URI=mongodb://api.example.com:27017/acmeai_db
+      - LIVEKIT_API_KEY=${LIVEKIT_API_KEY}
+      - LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET}
+      - LIVEKIT_URL=${LIVEKIT_URL}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+    volumes:
+      - .:/app:rw
+      - ./user_configs:/app/user_configs:rw
+      - ./user_transcripts:/app/user_transcripts:rw
+    # Add extra_hosts to enable host.docker.internal on Linux
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+    networks:
+      - acmevoice-network
+
+networks:
+  acmevoice-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.254.237.0/24
+          gateway: 10.254.237.1
